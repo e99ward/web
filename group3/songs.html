@@ -490,6 +490,7 @@
 
     .lyrics-controls {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 14px;
     }
@@ -497,8 +498,8 @@
     .lyrics-listen-direct {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 6px 12px;
       font-size: 0.8rem;
       font-weight: 600;
       border-radius: 8px;
@@ -506,10 +507,26 @@
       color: #fff;
       text-decoration: none;
       transition: var(--transition);
+      white-space: nowrap;
     }
 
     .lyrics-listen-direct:hover {
       background: var(--primary);
+    }
+
+    .lyrics-listen-youtube {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .lyrics-listen-youtube:hover {
+      background: #b91c1c;
+    }
+
+    .lyrics-listen-direct svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
 
     .lyrics-copy-btn {
@@ -668,9 +685,23 @@
                   <span id="lyricsGenre">장르</span>
                 </div>
                 <div class="lyrics-controls">
+                  <a href="#" target="_blank" rel="noopener noreferrer"
+                    class="lyrics-listen-direct lyrics-listen-youtube" id="lyricsYoutubeLink">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path
+                        d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                    </svg>
+                    <span>유튜브</span> ↗
+                  </a>
                   <a href="#" target="_blank" rel="noopener noreferrer" class="lyrics-listen-direct"
-                    id="lyricsListenLink">
-                    <span>외부에서 듣기</span> ↗
+                    id="lyricsSiteLink">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18V5l12-2v13" />
+                      <circle cx="6" cy="18" r="3" />
+                      <circle cx="18" cy="16" r="3" />
+                    </svg>
+                    <span>음원 사이트</span> ↗
                   </a>
                   <button class="lyrics-copy-btn" id="lyricsCopyBtn" onclick="copyLyrics()">
                     <span>가사 복사</span> 📋
@@ -696,6 +727,8 @@
   <!-- JavaScript: Song Data & Interactive Actions -->
   <script>
     // 노래 목록 데이터 (필요 시 새로운 곡을 자유롭게 추가하거나 편집할 수 있습니다)
+    // - youtubeUrl: 유튜브 링크 (없으면 빈 문자열 "" 로 두면 버튼이 숨겨집니다)
+    // - audioUrl: 음원 생성 사이트 링크 (Suno, FlowMusic 등)
     const songsData = [
       {
         id: "song-1",
@@ -705,7 +738,8 @@
         engine: "flowmusic",
         description: "깊어지는 좋아하는 감정을 숨기고 결국 상대의 행복을 빌어줄 수 밖에 없는 애절함을 담은 곡",
         image: "./song-01.png",
-        audioUrl: "https://youtube.com/shorts/2FooNRJc3TU", // https://www.flowmusic.app/song/529ed543-5ff4-48f3-be3b-6d97d46ac117
+        youtubeUrl: "https://youtu.be/-HSjh4d5BbM",
+        audioUrl: "https://www.flowmusic.app/song/529ed543-5ff4-48f3-be3b-6d97d46ac117",
         lyrics: `
 [Verse 1]
 온통 너로 가득한 하루  
@@ -760,7 +794,8 @@
         engine: "flowmusic",
         description: "깊어지는 좋아하는 감정을 숨기고 결국 상대의 행복을 빌어줄 수 밖에 없는 애절함을 담은 곡 (여성 보컬 편곡)",
         image: "./song-01.png",
-        audioUrl: "https://youtube.com/shorts/wX9Man59HrU", // https://www.flowmusic.app/song/caaa7e4d-052c-4279-853a-3221d5e5319c
+        youtubeUrl: "https://youtube.com/shorts/wX9Man59HrU",
+        audioUrl: "https://www.flowmusic.app/song/caaa7e4d-052c-4279-853a-3221d5e5319c",
         lyrics: `
 [Verse 1]
 온통 너로 가득한 하루  
@@ -815,6 +850,7 @@
         engine: "Suno v6-mini",
         description: "'아직도 나는 당신을 기다리고 있어요.' 잊지 못한 추억, 텅 빈 방, 밤마다 떠오르는 이름. 정적이고 쓸쓸한 감정을 노래한 곡",
         image: "./song-02.png",
+        youtubeUrl: "",
         audioUrl: "https://suno.com/album/030337df-71b7-451e-a078-ebcccfd7bde7",
         lyrics: `
 [Verse 1]
@@ -859,6 +895,7 @@
         engine: "Suno v6-mini",
         description: "'잊으려고 해도, 여전히 당신을 사랑해요.' 변해 가는 계절, 멈춰 있는 마음, 다시 만날 수 있다는 작은 희망을 이야기하는 곡",
         image: "./song-03.png",
+        youtubeUrl: "",
         audioUrl: "https://suno.com/album/030337df-71b7-451e-a078-ebcccfd7bde7",
         lyrics: `
 [Verse 1]
@@ -911,6 +948,7 @@
         engine: "Suno v6-mini",
         description: "오랜 시간을 함께해 온 두 사람이 지나온 세월을 돌아보며, 서로에 대한 감사와 앞으로도 함께하겠다는 사랑을 표현한 따뜻한 노래",
         image: "./song-04.jpeg",
+        youtubeUrl: "",
         audioUrl: "https://suno.com/s/lV97w5umBCOLJass",
         lyrics: `
 [Verse 1]
@@ -971,6 +1009,7 @@
         engine: "Suno v6-mini",
         description: "「같은 하늘 아래」 곡을 남녀 보컬이 주고 받는 형식으로 클래식 느낌이 가득하게 편곡 (일본어 버전)",
         image: "./song-04-1.jpeg",
+        youtubeUrl: "",
         audioUrl: "https://suno.com/s/knNUrBq7bAE6Tt4V",
         lyrics: `
 [Verse 1]
@@ -1047,6 +1086,7 @@
         engine: "Suno v6-mini",
         description: "삶의 의미와 성장, 방황, 사랑, 그리고 다시 걸어갈 용기를 담은 곡",
         image: "./song-05.jpeg",
+        youtubeUrl: "",
         audioUrl: "https://suno.com/s/taAXeczGQiIRr4zh",
         lyrics: `
 [Verse 1]
@@ -1143,6 +1183,7 @@
         engine: "Suno v6-mini",
         description: "영화 「花樣年華」의 절제된 감정과 이루어질 수 없는 사랑을 담아, 현실에서는 서로를 바라볼 수밖에 없지만 상상 속에서는 연인이 되어 함께 살아가는 두 사람의 이야기를 노래한 곡",
         image: "./song-06.png",
+        youtubeUrl: "https://youtu.be/8EYg1B-SU9Y",
         audioUrl: "https://suno.com/s/rymU3n5Aa7jhen8h",
         lyrics: `
 [Verse 1]
@@ -1163,7 +1204,7 @@
 不必再问应不应该
 
 如果此生注定要分开
-就把未说的爱藏起来
+就把未 说的爱藏起来
 你在梦里向我走来
 我在梦里不再放开
 
@@ -1185,7 +1226,7 @@
 不必再问应不应该
 
 如果此生注定要分开
-就把未说的爱藏起来
+就把未 说的爱藏起来
 你在梦里向我走来
 我在梦里不再放开
 
@@ -1254,7 +1295,24 @@
       document.getElementById("lyricsTitle").textContent = song.title;
       document.getElementById("lyricsDate").textContent = `📅 ${song.releaseDate}`;
       document.getElementById("lyricsGenre").textContent = song.genre;
-      document.getElementById("lyricsListenLink").href = song.audioUrl;
+      const youtubeLink = document.getElementById("lyricsYoutubeLink");
+      if (song.youtubeUrl && song.youtubeUrl.trim() !== "") {
+        youtubeLink.href = song.youtubeUrl;
+        youtubeLink.style.display = "inline-flex";
+      } else {
+        youtubeLink.removeAttribute("href");
+        youtubeLink.style.display = "none";
+      }
+
+      const siteLink = document.getElementById("lyricsSiteLink");
+      if (song.audioUrl && song.audioUrl.trim() !== "") {
+        siteLink.href = song.audioUrl;
+        siteLink.style.display = "inline-flex";
+      } else {
+        siteLink.removeAttribute("href");
+        siteLink.style.display = "none";
+      }
+
       document.getElementById("lyricsText").textContent = song.lyrics;
 
       // 가사 창 맨 위로 스크롤
